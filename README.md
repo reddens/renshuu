@@ -1,0 +1,30 @@
+# Renshuu (練習)
+
+A phone app that turns my own GitHub code into practice exercises.
+
+- **Fill the gaps**, **reorder the lines**, then **rebuild it from memory**
+- Animated lessons on ideas I haven't used yet, plus short ones that unlock when I do
+- New public repos are added by themselves
+- Spaced repetition: right answers come back later, wrong ones tomorrow
+- Works offline once opened
+
+Plain JavaScript, with no build step or dependencies. Progress is saved on the device.
+
+| File | What it does |
+|---|---|
+| `engine.js` | Finds functions in code, makes exercises, schedules cards |
+| `github.js` | Reads public repos from the GitHub API |
+| `concepts.js` | Short lessons that unlock from my code |
+| `course.js` | The Learn tab |
+| `art.js`, `films.js`, `stage.js` | The characters, their stories, and the player |
+| `path.js`, `games.js`, `tracer.js` | The platforms, the games, and stepping through code |
+| `app.js` | The screens |
+| `sw.js` | Keeps the app working offline |
+
+## Adding a lesson
+
+Add it to `course.js`, following the shape described at the top of that file. The tests check that it's complete, and run its Python to make sure the answer is right.
+
+If you change any Python in a lesson, run `python tools/make_traces.py` so the app can replay it.
+
+Run the tests with `node --test`. Every push to `main` runs them, then deploys to GitHub Pages if they pass.

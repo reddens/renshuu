@@ -1,0 +1,92 @@
+/* How the little people move */
+.film svg text, .pic svg text { font-family: var(--round) }
+.film .screen { border-radius: 22px; overflow: hidden; background: #ddd }
+.film .screen svg { display: block; width: 100%; aspect-ratio: 360 / 250 }
+.cam { transition: transform 1.1s cubic-bezier(.5, 0, .2, 1) }
+.spot { transition: transform .9s cubic-bezier(.45, .05, .3, 1), opacity .35s }
+.spot.off { opacity: 0 }
+.bubble { animation: say .3s .35s cubic-bezier(.3, 1.6, .5, 1) both; transform-box: fill-box; transform-origin: 50% 100% }
+.bubble text { font-weight: 700; fill: #2b1a26 }
+.actor, .actor g, .actor path, .actor circle { transform-box: fill-box; transform-origin: 50% 100% }
+.spin { transform-box: view-box !important }
+
+.frown, .tick, .inside { display: none }
+.sad .frown, .ticked .tick, .open .inside { display: block }
+.sad .smile, .open .leaf { display: none }
+.faint { opacity: .3 }
+.night .lab { fill: #fff }
+.bob { animation: bob 2.4s ease-in-out infinite alternate }
+.blink { animation: blink 4s infinite; transform-origin: 50% 50% !important }
+.glow { animation: glow 1.4s ease-in-out infinite alternate }
+.steam { animation: steam 2s ease-out infinite }
+.led { animation: glow .9s steps(2) infinite alternate }
+.led.d1 { animation-duration: 1.3s } .led.d2 { animation-duration: .6s }
+.tap { animation: tap .22s ease-in-out infinite alternate }
+.tap.r { animation-delay: -.13s }
+.dev.sad .tap, .sad .tap { animation: none }
+.wig { animation: wig .16s linear infinite alternate }
+.wig.w1 { animation-delay: -.08s }
+.belt { animation: belt .6s linear infinite }
+.stop .belt, .stop .chop { animation: none }
+.flame { animation: flame .18s ease-in-out infinite alternate; transform-origin: 50% 0 !important }
+.lid { animation: lid .3s ease-in-out infinite alternate }
+.chop { animation: chop .28s ease-in infinite alternate }
+.spin { animation: spin 3s linear infinite }
+.drift { animation: drift 40s linear infinite alternate }
+.wave { animation: wave 3s ease-in-out infinite alternate }
+.twinkle { animation: glow 1.8s ease-in-out infinite alternate }
+.spark circle { animation: spark 1.1s ease-out infinite; transform-origin: 50% 50% }
+.isred .red { fill: #ff3b55; animation: alarm .4s ease-in-out infinite alternate }
+.isgreen .green { fill: #3df08f; filter: drop-shadow(0 0 5px #3df08f) }
+.walk .leg { animation: step .22s ease-in-out infinite alternate; transform-origin: 50% 0 }
+.walk .leg.r { animation-direction: alternate-reverse }
+.walk .bob { animation: trot .22s ease-in-out infinite alternate }
+.cheer { animation: hop .42s cubic-bezier(.3, 0, .5, 1) infinite alternate }
+.cheer .arm { animation: wave-arm .3s ease-in-out infinite alternate }
+.cheer .arm.l, .work .arm.l { transform-origin: 100% 0 }
+.cheer .arm.r, .work .arm.r { transform-origin: 0 0 }
+.cheer .arm.l { transform: rotate(120deg) } .cheer .arm.r { transform: rotate(-120deg) }
+.work .arm { animation: work .3s ease-in-out infinite alternate }
+.work .arm.r { animation-delay: -.15s }
+.shake { animation: jitter .12s linear infinite alternate }
+.jump { animation: leap .7s cubic-bezier(.3, 0, .4, 1) both }
+.fly { animation: jitter .1s linear infinite alternate }
+.tiltl { transform: rotate(-9deg) } .tiltr { transform: rotate(9deg) }
+
+@keyframes bob { to { transform: translateY(-1.6px) } }
+@keyframes trot { to { transform: translateY(-3.5px) } }
+@keyframes blink { 0%, 94%, 100% { transform: scaleY(1) } 97% { transform: scaleY(.1) } }
+@keyframes glow { from { opacity: .35 } to { opacity: 1 } }
+@keyframes steam { from { opacity: 0; transform: translateY(4px) } 40% { opacity: .9 } to { opacity: 0; transform: translateY(-7px) } }
+@keyframes tap { to { transform: translateY(4px) } }
+@keyframes wig { from { transform: rotate(-14deg) } to { transform: rotate(14deg) } }
+@keyframes belt { to { stroke-dashoffset: -18 } }
+@keyframes flame { from { transform: scaleY(.75) } to { transform: scaleY(1.15) } }
+@keyframes lid { to { transform: translateY(-2.5px) rotate(3deg) } }
+@keyframes chop { from { transform: rotate(-16deg) } }
+@keyframes spin { to { transform: rotate(1turn) } }
+@keyframes drift { to { transform: translateX(46px) } }
+@keyframes wave { to { transform: translateX(20px) } }
+@keyframes spark { from { transform: scale(0); opacity: 1 } to { transform: scale(1.5); opacity: 0 } }
+@keyframes alarm { to { fill: #ffb0ba } }
+@keyframes step { from { transform: rotate(-26deg) } to { transform: rotate(26deg) } }
+@keyframes hop { to { transform: translateY(-9px) } }
+@keyframes wave-arm { from { transform: rotate(var(--a, 0deg)) } to { transform: rotate(var(--b, 0deg)) } }
+.cheer .arm.l { --a: 125deg; --b: 155deg } .cheer .arm.r { --a: -125deg; --b: -155deg }
+@keyframes work { from { transform: rotate(-12deg) } to { transform: rotate(18deg) } }
+@keyframes jitter { from { transform: translateX(-1.5px) } to { transform: translateX(1.5px) } }
+@keyframes leap { from { transform: translate(40px, 0) scale(.3) } 50% { transform: translate(18px, -46px) scale(1.1) } }
+@keyframes say { from { opacity: 0; transform: scale(.4) } }
+
+.shots { display: flex; gap: 5px; margin-bottom: 12px }
+.shots i { flex: 1; height: 5px; border-radius: 3px; background: var(--line); overflow: hidden }
+.shots b { display: block; height: 100%; width: 0; background: var(--go) }
+.shots .seen b, .shots .now b { width: 100% }
+.playing .shots .now b { animation: fill var(--ms, 4s) linear both }
+@keyframes fill { from { width: 0 } }
+.say { min-height: 6em; margin: 16px 0 8px; font-size: 18px; line-height: 1.5 }
+.remote { display: flex; justify-content: center; align-items: center; gap: 18px }
+.round { width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: var(--quiet); color: var(--ink) }
+.round.big { width: 60px; height: 60px }
+.round svg { width: 24px; height: 24px; display: block; margin: auto }
+.round:disabled { opacity: .3; cursor: default }
