@@ -6,10 +6,12 @@ import { FILMS } from "./films.js";
 import { GAMES } from "./games.js";
 import { listRepos, readRepo } from "./github.js";
 import { makePath } from "./path.js";
-import { makeFilm } from "./stage.js";
+import { lastPicture, makeFilm } from "./stage.js";
 import { canWatch, loadTraces, makeTracer } from "./tracer.js";
 
 const KEY = "renshuu.v1";
+const LAUNCH = Date.UTC(2026, 11, 29);   // repos made after this are added by themselves
+const READER = 2;                        // goes up when the app learns to read new kinds of file
 const screen = document.getElementById("screen");
 
 const state = {
@@ -22,7 +24,7 @@ const state = {
     misses: {},     // { cardId: how often you've got it wrong lately }
     days: [],       // the days you practised
     learned: [],    // lessons finished in the Learn tab
-    since: Date.now(),   // repos made after this are added by themselves
+    reader: 0,      // the READER that last fetched your code
     addNew: true,
     added: [],      // so a repo you untick isn't added again
 };
@@ -64,7 +66,7 @@ function el(tag, props = {}, ...children) {
 
 // Only for our own drawings
 const drawing = (className, svg) => el("div", { className, innerHTML: svg });
-const guide = (name, pose = "") => drawing("guide", `<svg viewBox="-34 -88 68 92" aria-hidden="true"><g class="actor ${pose}">${draw([name, ...(name === "person" ? ["ada"] : [])])}</g></svg>`);
+const guide = (name, pose = "") => drawing("guide", `<svg viewBox="-34 -92 68 98" aria-hidden="true"><g class="actor ${pose}">${draw([name, ...(name === "person" ? ["ada"] : [])], pose)}</g></svg>`);
 
 function show(...nodes) {
     screen.replaceChildren(...nodes.filter(Boolean));
@@ -441,7 +443,7 @@ function code() {
 }
 
 function still(film) {
-    const shot = film.shots[Math.min(2, film.shots.length - 1)];
+    const shot = lastPicture(film.shots[Math.min(2, film.shots.length - 1)]);
     return picture(film.place, Object.entries(film.cast).filter(([id]) => shot.at[id]).map(([id, what]) => { const [x, y, size = 1, pose = ""] = shot.at[id]; return [x, y, size, pose, ...what]; }));
 }
 
@@ -493,7 +495,7 @@ const NOT_FOR_PRACTICE = ["renshuu"];
 async function sync() {
     if (state.addNew) {
         for (const { name, created } of await listRepos(state.user)) {
-            if (created < state.since || state.added.includes(name) || state.chosen.includes(name) || NOT_FOR_PRACTICE.includes(name)) continue;
+            if (created < LAUNCH || state.added.includes(name) || state.chosen.includes(name) || NOT_FOR_PRACTICE.includes(name)) continue;
             state.added.push(name);
             state.chosen.push(name);
         }
@@ -502,6 +504,7 @@ async function sync() {
     for (const repo of state.chosen) files[repo] = await readRepo(state.user, repo);
     state.files = files;
     state.syncedAt = Date.now();
+    state.reader = READER;
     rebuild();
     save();
     countDue();
@@ -521,7 +524,7 @@ rebuild();
 go("learn");
 
 // Look for new code once a day, quietly. Offline, the saved copy is used.
-if (navigator.onLine && Date.now() - (state.syncedAt ?? 0) > 24 * 60 * 60 * 1000) {
+if (navigator.onLine && (state.reader < READER || Date.now() - (state.syncedAt ?? 0) > 24 * 60 * 60 * 1000)) {
     sync().then(() => { if (document.body.dataset.view === "home") home(); }).catch(() => {});
 }
 

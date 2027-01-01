@@ -2,19 +2,23 @@
 //   at:   where each one stands: [x, y, size, pose]. Anyone left out is off screen.
 //   talk: a speech bubble. Use | for a new line.
 //   cam:  [x, y, zoom] moves the camera. Left out, it shows everything.
+//   then: what happens next in the same shot, a moment later. Each step has its own
+//         at (only those who move), talk, cam, and off (a list of those who leave).
+// Poses: sad, cheer, work, point, think, sleep, shake, jump, fly, faint, tiltl, tiltr, halt, open, ticked.
+// A card just above someone's head becomes a sign that they hold.
 const G = 206; // the ground
 export const FILMS = {
     push: { title: "What happens when you push", place: "factory",
         cast: { belt: ["belt", 270], lamp: ["lamp"], rocket: ["rocket"], amara: ["dev", "amara"], b: ["robot", "#ffb27a"], t: ["robot"], box: ["parcel"], glass: ["glass"], bug: ["bug"], jar: ["jar"], yuki: ["person", "yuki"], tunde: ["person", "tunde"], star: ["burst"] },
         shots: [
-            { say: "Amara finishes a small change and pushes it.", cam: [70, 165, 1.7], at: { amara: [60, G], belt: [220, 176] }, talk: { amara: "git push!" } },
+            { say: "Amara finishes a small change and pushes it.", cam: [70, 165, 1.7], at: { amara: [60, G], belt: [220, 176] }, talk: { amara: "git push!" }, then: [{ at: { box: [130, 176] } }] },
             { say: "That wakes a robot with a clean, empty workbench. It copies her code and sets everything up.", at: { amara: [50, G], belt: [220, 176], b: [140, 174, .9, "work"], box: [172, 176], lamp: [292, G], rocket: [330, G] } },
             { say: "A second robot runs every test, looking for trouble.", cam: [215, 150, 1.6], at: { belt: [220, 176], box: [222, 176], t: [250, 174, .9, "work"], glass: [222, 156] }, talk: { t: "Hmm…" } },
-            { say: "And out jumps a bug! The test fails with exit code 1.", cam: [215, 150, 1.6], at: { belt: [220, 176, 1, "stop"], box: [240, 176, 1, "shake"], t: [272, 174, .9, "sad"], bug: [192, 176, 1.2, "jump"] }, talk: { t: "Stop!" } },
-            { say: "The line stops and the red light comes on. The rocket stays on the ground, so nobody gets the broken version.", at: { amara: [50, G, 1, "sad"], belt: [220, 176, 1, "stop"], box: [240, 176], bug: [196, 176], t: [272, 174, .9, "sad"], lamp: [302, G, 1, "isred"], rocket: [336, G] }, talk: { amara: "Oh no!" } },
-            { say: "Amara reads the log, catches the bug, and pushes a fix.", cam: [80, 160, 1.6], at: { amara: [62, G], jar: [126, G], bug: [126, 203, .8], belt: [240, 176, 1, "stop"] }, talk: { amara: "Got you." } },
-            { say: "This time every test passes. The light goes green.", at: { amara: [50, G], jar: [100, G, .7], bug: [100, 204, .5], belt: [220, 176], box: [258, 176, 1, "ticked"], t: [214, 174, .9, "cheer"], lamp: [302, G, 1, "isgreen"], rocket: [336, G] } },
-            { say: "Off it goes to the people who use it. Testing every push is CI. Sending it out is CD.", at: { yuki: [80, G, 1, "cheer"], tunde: [130, G, 1, "cheer"], amara: [220, G], rocket: [310, 128, 1, "fly"], star: [310, 60] }, talk: { yuki: "It works!" } },
+            { say: "And out jumps a bug! The test fails with exit code 1.", cam: [215, 150, 1.6], at: { belt: [220, 176, 1, "halt"], box: [240, 176, 1, "shake"], t: [272, 174, .9, "sad"], bug: [192, 176, 1.2, "jump"] }, talk: { t: "Stop!" } },
+            { say: "The line stops and the red light comes on. The rocket stays on the ground, so nobody gets the broken version.", at: { amara: [50, G, 1, "sad"], belt: [220, 176, 1, "halt"], box: [240, 176], bug: [196, 176], t: [272, 174, .9, "sad"], lamp: [302, G, 1, "isred"], rocket: [336, G] }, talk: { amara: "Oh no!" } },
+            { say: "Amara reads the log, catches the bug, and pushes a fix.", cam: [80, 160, 1.6], at: { amara: [62, G], jar: [134, G], bug: [172, G], belt: [290, 176, 1, "halt"] }, then: [{ at: { bug: [134, 203, .72, "jump"] }, talk: { amara: "Got you." } }] },
+            { say: "This time every test passes. The light goes green.", at: { amara: [50, G], jar: [100, G, .7], bug: [100, 204, .5], belt: [220, 176], box: [258, 176, 1, "ticked"], t: [214, 174, .9, "cheer"], lamp: [302, G, 1, "isgreen"], rocket: [336, G] }, then: [{ at: { box: [326, 176, .9, "ticked"] } }] },
+            { say: "Off it goes to the people who use it. Testing every push is CI. Sending it out is CD.", at: { yuki: [80, G, 1, "cheer"], tunde: [130, G, 1, "cheer"], amara: [220, G, 1, "cheer"], rocket: [310, 128, 1, "fly"], star: [310, 60] }, talk: { yuki: "It works!" } },
         ] },
     guard: { title: "Three failures in 60 seconds", place: "night",
         cast: { door: ["door", ""], g: ["robot", "#8ff0d0"], x: ["person", "thief"], t1: ["card", "09:00:01", "yellow"], t2: ["card", "09:00:20", "yellow"], t3: ["card", "09:00:45", "yellow"], sum: ["card", "09:00:45 - 09:00:01", "blue", 12], ans: ["card", "44 seconds", "green"], y: ["person", "yuki"], stop: ["card", "BLOCKED", "red", 15] },
@@ -38,8 +42,8 @@ export const FILMS = {
     sets: { title: "Two files, one list of refs", place: "office",
         cast: { a: ["person", "amara"], k: ["person", "kenji"], hb: ["label", "bank"], hc: ["label", "company"], b1: ["card", "INV001"], b2: ["card", "INV002"], b4: ["card", "INV004", "yellow"], c1: ["card", "INV001"], c2: ["card", "INV002"], c3: ["card", "INV003", "green"], desk: ["desk"], all: ["label", "every ref, once"] },
         shots: [
-            { say: "Amara has the bank's refs. Kenji has the company's. Do they agree?", at: { a: [60, G], k: [300, G], hb: [60, 22], hc: [300, 22], b1: [60, 48], b2: [60, 80], b4: [60, 112], c1: [300, 48], c2: [300, 80], c3: [300, 112] } },
-            { say: "They tip everything into one set. That's what the | does.", at: { a: [80, G], k: [280, G], desk: [180, G], b1: [150, 60, 1, "tiltl"], c1: [212, 60, 1, "tiltr"], b2: [150, 92, 1, "tiltr"], c2: [212, 92, 1, "tiltl"], b4: [148, 124], c3: [214, 124] } },
+            { say: "Amara has the bank's refs. Kenji has the company's. Do they agree?", at: { a: [60, G], k: [300, G], hb: [60, 22], hc: [300, 22], b1: [60, 44], b2: [60, 71], b4: [60, 98], c1: [300, 44], c2: [300, 71], c3: [300, 98] } },
+            { say: "They tip everything into one set. That's what the | does.", at: { a: [80, G], k: [280, G], desk: [180, G], b1: [150, 60, 1, "tiltl"], c1: [212, 60, 1, "tiltr"], b2: [150, 92, 1, "tiltr"], c2: [212, 92, 1, "tiltl"], b4: [148, 124], c3: [214, 124] }, talk: { k: "All in!" } },
             { say: "A set never keeps the same thing twice, so the matching cards become one.", at: { a: [80, G, 1, "cheer"], k: [280, G, 1, "cheer"], desk: [180, G], b1: [180, 60], c1: [180, 60], b2: [180, 92], c2: [180, 92], b4: [148, 124], c3: [214, 124] } },
             { say: "One tidy pile of refs. Now a single loop can check each of them against both files.", at: { a: [70, G], k: [290, G], desk: [180, G], all: [180, 24], c1: [180, 48], c2: [180, 78], c3: [180, 108], b4: [180, 138] }, talk: { a: "INV003 isn't|in mine!" } },
         ] },
@@ -96,7 +100,7 @@ export const FILMS = {
     stack: { title: "Plates and queues", place: "kitchen",
         cast: { k: ["person", "ada"], p1: ["plate", "#7fd0e8"], p2: ["plate", "#ffd75e"], p3: ["plate", "#ff9d8a"], a: ["person", "amara"], b: ["person", "kenji"], c: ["person", "tunde"], s: ["desk"], st: ["card", "stack", "blue"], q: ["card", "queue", "blue"] },
         shots: [
-            { say: "Ada washes up. Blue plate, then yellow, then red. Each goes on top.", at: { k: [90, G], s: [190, G], p1: [190, 167], p2: [190, 159], p3: [190, 151], st: [190, 110] } },
+            { say: "Ada washes up. Blue plate, then yellow, then red. Each goes on top.", at: { k: [90, G, 1, "work"], s: [190, G], p1: [190, 167], st: [190, 110] }, then: [{ at: { p2: [190, 159] } }, { at: { p3: [190, 151] } }] },
             { say: "Someone needs a plate. She takes the top one: red, the last to arrive. Undo works like this.", at: { k: [112, G, 1, "cheer"], s: [190, G], p1: [190, 167], p2: [190, 159], p3: [130, 122], st: [250, 110] }, talk: { k: "Last in,|first out" } },
             { say: "People in a shop won't stand for that. They want a queue.", at: { s: [70, G], a: [130, G], b: [180, G], c: [230, G], q: [180, 112] } },
             { say: "Amara came first, so she's served first. Print jobs and messages wait this way.", at: { s: [70, G], a: [66, G, 1, "cheer faint"], b: [130, G], c: [180, G], q: [160, 112] }, talk: { b: "Me next" } },
@@ -105,9 +109,9 @@ export const FILMS = {
         cast: { d1: ["door", 4], d2: ["door", 9], d3: ["door", 12], d4: ["door", 17], d5: ["door", 23], d6: ["door", 31], d7: ["door", 40], y: ["person", "ada"], g: ["glass"], w: ["card", "looking for 23", "yellow"], star: ["burst"] },
         shots: [
             { say: "Seven doors, with numbers hidden in order. Detective Ada needs 23.", at: { d1: [30, 150], d2: [80, 150], d3: [130, 150], d4: [180, 150], d5: [230, 150], d6: [280, 150], d7: [330, 150], y: [40, 236], g: [64, 212, .8], w: [180, 40] } },
-            { say: "Trying each door in turn could take all day. She opens the middle one. 17, too small.", at: { d1: [30, 150], d2: [80, 150], d3: [130, 150], d4: [180, 150, 1, "open"], d5: [230, 150], d6: [280, 150], d7: [330, 150], y: [150, 236], g: [174, 212, .8], w: [180, 40] }, talk: { y: "Too small!" } },
+            { say: "Trying each door in turn could take all day. She opens the middle one. 17, too small.", at: { d1: [30, 150], d2: [80, 150], d3: [130, 150], d4: [180, 150, 1, "open"], d5: [230, 150], d6: [280, 150], d7: [330, 150], y: [150, 236, 1, "think"], g: [174, 212, .8], w: [180, 40] } },
             { say: "The numbers are in order, so everything on the left is too small as well. Half the doors are gone at once.", at: { d1: [30, 150, 1, "faint"], d2: [80, 150, 1, "faint"], d3: [130, 150, 1, "faint"], d4: [180, 150, 1, "open faint"], d5: [230, 150], d6: [280, 150], d7: [330, 150], y: [230, 236], g: [254, 212, .8], w: [180, 40] } },
-            { say: "The middle of what's left is 31. Too big, so the right side goes.", at: { d1: [30, 150, 1, "faint"], d2: [80, 150, 1, "faint"], d3: [130, 150, 1, "faint"], d4: [180, 150, 1, "open faint"], d5: [230, 150], d6: [280, 150, 1, "open"], d7: [330, 150, 1, "faint"], y: [290, 236], g: [314, 212, .8], w: [180, 40] }, talk: { y: "Too big!" } },
+            { say: "The middle of what's left is 31. Too big, so the right side goes.", at: { d1: [30, 150, 1, "faint"], d2: [80, 150, 1, "faint"], d3: [130, 150, 1, "faint"], d4: [180, 150, 1, "open faint"], d5: [230, 150], d6: [280, 150, 1, "open"], d7: [330, 150, 1, "faint"], y: [290, 236, 1, "think"], g: [314, 212, .8], w: [180, 40] } },
             { say: "One door left. Three looks instead of seven, and only about 20 for a million doors.", at: { d1: [30, 150, 1, "faint"], d2: [80, 150, 1, "faint"], d3: [130, 150, 1, "faint"], d4: [180, 150, 1, "open faint"], d5: [230, 150, 1, "open"], d6: [280, 150, 1, "open faint"], d7: [330, 150, 1, "faint"], y: [225, 236, 1, "cheer"], star: [230, 120], w: [180, 40] } },
         ] },
     sliding: { title: "A window that slides", place: "field",
@@ -140,7 +144,7 @@ export const FILMS = {
         cast: { k: ["person", "kenji"], s1: ["desk"], s2: ["desk"], pot: ["pot"], o: ["board"], t1: ["card", "30 min", "red"], t2: ["card", "20 min", "green"], k2: ["person", "ada"] },
         shots: [
             { say: "Kenji puts the rice on. It takes 20 minutes.", at: { s1: [110, G], pot: [110, 167], k: [180, G], s2: [260, G], o: [260, 167] } },
-            { say: "One thing at a time: he stares at the pot until it's done, and only then chops the onions.", at: { s1: [110, G], pot: [110, 167], k: [170, G, 1, "sad"], s2: [260, G], o: [260, 167, 1, "stop"], t1: [180, 40, 1.2] }, talk: { k: "…still waiting" } },
+            { say: "One thing at a time: he stares at the pot until it's done, and only then chops the onions.", at: { s1: [110, G], pot: [110, 167], k: [170, G, 1, "sad"], s2: [260, G], o: [260, 167, 1, "halt"], t1: [180, 40, 1.2] }, talk: { k: "…still waiting" } },
             { say: "Concurrent: the rice boils by itself, so he chops while he waits. One cook, two jobs. That's await.", at: { s1: [110, G], pot: [110, 167], k: [210, G, 1, "cheer"], s2: [260, G], o: [270, 167], t2: [180, 40, 1.2] } },
             { say: "Parallel: a second cook joins, and both really work at the same moment. That takes two people, or two processor cores.", at: { s1: [110, G], pot: [110, 167], k: [50, G, 1, "work"], k2: [210, G, 1, "work"], s2: [260, G], o: [270, 167] } },
         ] },
@@ -158,7 +162,7 @@ export const FILMS = {
         cast: { y: ["person", "yuki"], p: ["card", "sakura9", "yellow"], m: ["grinder"], h: ["card", "x7$Qa…", "green"], s: ["shaker"], db: ["db"], x: ["person", "thief"], h2: ["card", "x7$Qa…", "green"], eq: ["label", "the same!", 16] },
         shots: [
             { say: "Yuki signs up with a password. Your site must never write it down.", at: { y: [50, G], p: [50, 112], m: [180, G], db: [310, G] } },
-            { say: "Add a pinch of salt: random letters that are hers alone. Then grind it all up.", at: { y: [50, G], s: [150, 118, 1, "tiltr"], p: [180, 124, .8, "faint"], m: [180, G], db: [310, G] } },
+            { say: "Add a pinch of salt: random letters that are hers alone. Then grind it all up.", at: { y: [50, G], s: [150, 118, 1, "tiltr"], p: [180, 104], m: [180, G], db: [310, G] }, then: [{ at: { p: [180, 138, .3, "faint"], m: [180, G, 1, "shake"] } }] },
             { say: "Out comes a hash. You store that. Like coffee, it can't be un-ground.", at: { y: [50, G], m: [180, G], h: [300, 124], db: [310, G] } },
             { say: "A thief who steals the database gets powder, not passwords.", at: { x: [220, G, 1, "sad"], h: [230, 112], db: [310, G] }, talk: { x: "What is this?" } },
             { say: "When Yuki comes back, grind what she types with the same salt, and compare the powder.", at: { y: [50, G, 1, "cheer"], m: [170, G], h: [250, 84], h2: [250, 116], eq: [250, 50], db: [310, G] } },
@@ -185,8 +189,8 @@ export const FILMS = {
         shots: [
             { say: "Tunde's app runs perfectly on his laptop. On Yuki's, it crashes.", at: { a: [52, 212], y: [170, 212, 1, "sad"], bug: [128, 212] }, talk: { a: "Works for me!", y: "Not for me" } },
             { say: "Her laptop has a different Python, and one library is missing.", at: { y: [90, 212, 1, "sad"], bug: [130, 212], py: [230, 80], lib: [230, 112] }, talk: { y: "Which version?" } },
-            { say: "So he packs the app together with everything it needs, in one container.", at: { a: [62, 210], box: [230, 160, 1.6], app: [230, 40], py: [230, 68], lib: [230, 96] } },
-            { say: "Ports don't care what's in a container. They all lift the same way. So do servers.", at: { ship: [286, 200], box: [262, 186, .95], a: [70, 212] }, talk: { a: "docker push" } },
+            { say: "So he packs the app together with everything it needs, in one container.", at: { a: [62, 210], box: [156, 212, 1.4], app: [156, 54], py: [156, 84], lib: [156, 114] }, then: [{ at: { lib: [156, 186, .6], py: [156, 182, .6], app: [156, 178, .6] } }, { off: ["lib", "py", "app"], at: { a: [62, 210, 1, "cheer"], box: [156, 212, 1.4] }, talk: { a: "All packed!" } }] },
+            { say: "Ports don't care what's in a container. They all lift the same way. So do servers.", at: { ship: [286, 200], box: [262, 186, .95], a: [70, 212] }, talk: { a: "docker push" }, then: [{ at: { ship: [306, 200], box: [282, 186, .95] } }] },
             { say: "Wherever it lands, it runs just as it did on his laptop.", at: { sv: [40, 210], box: [104, 210, .9], y: [164, 212, .9, "cheer"], ship: [292, 200] }, talk: { y: "It works!" } },
         ] },
     graph: { title: "How a rumour spreads", place: "street",
@@ -201,9 +205,37 @@ export const FILMS = {
         cast: { a: ["vault", "A: 100"], a2: ["vault", "A: 70"], b: ["vault", "B: 0"], b2: ["vault", "B: 30"], m: ["card", "30", "green", 16], r: ["robot"], z: ["card", "power cut!", "red", 15], bk: ["card", "ROLLBACK", "yellow"], ok: ["card", "COMMIT", "green"] },
         shots: [
             { say: "Move 30 from A to B. It's really two steps: take from A, then add to B.", at: { a: [70, G], b: [290, G], r: [180, G] } },
-            { say: "Step one works. The 30 leaves A…", at: { a2: [70, G], b: [290, G], r: [160, G], m: [170, 116] } },
+            { say: "Step one works. The 30 leaves A…", at: { a2: [70, G], b: [290, G], r: [160, G], m: [70, 112] }, then: [{ at: { m: [180, 100] } }] },
             { say: "…and the power goes out before step two. The money is in neither account!", at: { a2: [70, G], b: [290, G], r: [180, G, 1, "sad"], z: [180, 70], m: [180, 116, 1, "faint"] } },
             { say: "In a transaction, the database notices the unfinished job and undoes it. A has 100 again.", at: { a: [70, G], b: [290, G], r: [120, G, 1, "work"], bk: [180, 70] }, talk: { r: "As you were" } },
             { say: "Try again. Both steps finish, and only then does it count. All or nothing.", at: { a2: [70, G], b2: [290, G], r: [180, G, 1, "cheer"], ok: [180, 70] } },
+        ] },
+    pods: { title: "Kubernetes keeps count", place: "deck",
+        cast: { z: ["label", "z z z", 15], you: ["person", "you"], cap: ["robot", "#8ff0d0", "captain"], spec: ["card", "replicas: 3", "yellow"], p1: ["pod"], p2: ["pod"], p3: ["pod"], p4: ["pod"], want: ["card", "wanted: 3", "blue"], r3: ["card", "running: 3", "green"], r2: ["card", "running: 2", "red"] },
+        shots: [
+            { say: "You write down what you want: three copies of your app. You don't say how to do it.", at: { you: [90, G], spec: [100, 110], cap: [250, G] }, then: [{ talk: { cap: "Aye aye!" }, at: { cap: [250, G, 1, "cheer"] } }] },
+            { say: "kubectl apply hands the file over. Kubernetes starts three pods, each with one copy of your app inside.", at: { cap: [60, G, 1, "point"], p1: [170, G] }, then: [{ at: { p2: [235, G] } }, { at: { p3: [300, G, 1, "cheer"], p2: [235, G, 1, "cheer"], p1: [170, G, 1, "cheer"] } }] },
+            { say: "Then it never stops counting. Is what's running the same as what you asked for?", at: { cap: [70, G, 1, "think"], p1: [170, G], p2: [235, G], p3: [300, G], want: [130, 46], r3: [236, 46] }, talk: { cap: "1, 2, 3…" } },
+            { say: "One pod crashes. Three wanted, two running. That doesn't match.", at: { cap: [70, G, 1, "sad"], p1: [170, G], p2: [235, G, 1, "sad shake"], p3: [300, G], want: [130, 46], r2: [236, 46] }, talk: { cap: "We lost one!" } },
+            { say: "So it starts a fresh one. Nobody had to be woken up.", at: { you: [50, G, .9, "sleep"], z: [66, 112], cap: [130, G, 1, "work"], p1: [200, G], p3: [320, G], want: [130, 46], r2: [236, 46] }, then: [{ off: ["r2"], at: { p4: [260, G, 1, "cheer"], r3: [236, 46], cap: [130, G, 1, "cheer"] } }] },
+            { say: "That's why deleting a pod doesn't get rid of it: another comes straight back. To have fewer, change the number you asked for.", at: { you: [70, G, 1, "think"], cap: [150, G], p1: [220, G], p4: [270, G], p3: [320, G] }, talk: { you: "It's back?!" } },
+        ] },
+    service: { title: "One name, many pods", place: "deck",
+        cast: { r: ["robot", "#ffb27a"], desk: ["desk"], p1: ["pod"], p2: ["pod", "#8f5fe0"], p3: ["pod", "#e8623f"], p4: ["pod", "#27a99f"], y: ["person", "yuki"], t: ["person", "tunde"], a: ["person", "amara"], i1: ["card", "10.1.0.4", "white", 11], i2: ["card", "10.1.0.7", "white", 11], i3: ["card", "10.1.0.9", "white", 11], i4: ["card", "10.1.0.12", "yellow", 11], l1: ["card", "app: web", "green", 11], l2: ["card", "app: web", "green", 11], l3: ["card", "app: web", "green", 11], web: ["card", "web", "blue", 15] },
+        shots: [
+            { say: "Every pod has its own address. Yuki writes one of them down.", at: { y: [60, G], p1: [170, G], p2: [245, G], p3: [320, G], i1: [170, 134], i2: [245, 134], i3: [320, 134] }, talk: { y: "10.1.0.4, got it" } },
+            { say: "But pods get replaced, and the new one has a new address. Hers leads nowhere.", at: { y: [60, G, 1, "sad"], p4: [170, G], p2: [245, G], p3: [320, G], i4: [170, 134], i2: [245, 134], i3: [320, 134] }, talk: { y: "Hello? Anyone?" } },
+            { say: "A Service is a front desk with a name that never changes. She only has to remember “web”.", at: { y: [50, G, 1, "cheer"], r: [140, G], desk: [132, G], web: [132, 187], p4: [220, G], p2: [275, G], p3: [330, G] }, talk: { y: "web, please" } },
+            { say: "How does the desk know its pods? By their labels. Any pod that wears app: web is on the list, old or new.", cam: [245, 150, 1.35], at: { r: [140, G], desk: [132, G], web: [132, 187], p4: [190, G], p2: [258, G], p3: [324, G], l1: [190, 134], l2: [258, 112], l3: [322, 134] } },
+            { say: "Visitors are shared out between the pods, so no single copy has to do all the work.", at: { y: [40, G], t: [70, G], a: [100, G], r: [170, G, 1, "point"], desk: [162, G], web: [162, 187], p4: [230, 196], p2: [282, 196], p3: [334, 196] }, then: [{ at: { a: [230, 244, .75, "cheer"], t: [282, 244, .75, "cheer"], y: [334, 244, .75, "cheer"] } }] },
+        ] },
+    rollout: { title: "A new version, and no gap", place: "deck",
+        cast: { y: ["person", "yuki"], cap: ["robot", "#8ff0d0", "captain"], o1: ["pod", "#e8623f", "v1"], o2: ["pod", "#e8623f", "v1"], o3: ["pod", "#e8623f", "v1"], n1: ["pod", "#4f7df0", "v2"], n2: ["pod", "#4f7df0", "v2"], n3: ["pod", "#4f7df0", "v2"], q: ["card", "GET /health", "yellow"], ok: ["card", "200 OK", "green"], star: ["burst"] },
+        shots: [
+            { say: "Version 1 is running, and people are using it. You want version 2, without switching anything off.", at: { y: [50, G], cap: [120, G], o1: [200, G], o2: [250, G], o3: [300, G] }, talk: { y: "Don't stop now!" } },
+            { say: "Kubernetes starts one new pod first. All three old ones keep working.", at: { y: [40, G], cap: [95, G, 1, "point"], o1: [215, G], o2: [265, G], o3: [315, G] }, then: [{ at: { n1: [155, G] } }] },
+            { say: "“Are you ready?” That's the readiness probe. Until the new pod says yes, it gets no visitors.", cam: [140, 150, 1.45], at: { cap: [85, G], n1: [165, G], o1: [225, G], q: [140, 92] }, then: [{ off: ["q"], at: { ok: [150, 92], n1: [165, G, 1, "cheer"] }, talk: { n1: "Ready!" } }] },
+            { say: "Only now does an old pod leave. Then the same again for the next, and the next.", at: { y: [40, G], cap: [95, G], n1: [155, G], o2: [265, G], o3: [315, G] }, then: [{ off: ["o2"], at: { n2: [210, G] } }, { off: ["o3"], at: { n3: [265, G] } }] },
+            { say: "All on version 2, and Yuki never noticed. If version 2 hadn't been ready, the old pods would still be there.", at: { y: [50, G, 1, "cheer"], cap: [120, G, 1, "cheer"], n1: [190, G, 1, "cheer"], n2: [245, G, 1, "cheer"], n3: [300, G, 1, "cheer"], star: [245, 110] } },
         ] },
 };

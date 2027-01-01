@@ -5,6 +5,7 @@ A phone app that turns my own GitHub code into practice exercises.
 - **Fill the gaps**, **reorder the lines**, then **rebuild it from memory**
 - Animated lessons on ideas I haven't used yet, plus short ones that unlock when I do
 - New public repos are added by themselves
+- Reads Python, JavaScript, TypeScript, PHP, C#, GitHub Actions, Dockerfiles and Kubernetes files
 - Spaced repetition: right answers come back later, wrong ones tomorrow
 - Works offline once opened
 
@@ -16,7 +17,8 @@ Plain JavaScript, with no build step or dependencies. Progress is saved on the d
 | `github.js` | Reads public repos from the GitHub API |
 | `concepts.js` | Short lessons that unlock from my code |
 | `course.js` | The Learn tab |
-| `art.js`, `films.js`, `stage.js` | The characters, their stories, and the player |
+| `rig.js` | The characters, and how their arms, legs and faces move |
+| `art.js`, `films.js`, `stage.js` | The props and scenery, the stories, and the player |
 | `path.js`, `games.js`, `tracer.js` | The platforms, the games, and stepping through code |
 | `app.js` | The screens |
 | `sw.js` | Keeps the app working offline |

@@ -7,6 +7,8 @@ export const GAPS = [0, 1, 3, 7, 16, 35]; // days to wait in each box
 
 export function languageOf(path) {
     if (/^\.github\/workflows\/.+\.ya?ml$/.test(path)) return "yaml";
+    if (/\.ya?ml$/.test(path)) return "k8s";      // only Kubernetes files become exercises: see extractManifests
+    if (/(^|\/)(Dockerfile(\.[\w-]+)?|[\w-]+\.dockerfile)$/i.test(path)) return "docker";
     const types = { py: "python", js: "js", mjs: "js", jsx: "js", ts: "js", tsx: "js", cs: "csharp", php: "php" };
     return types[path.split(".").pop()] ?? null;
 }
@@ -57,6 +59,18 @@ const STARTS = {
     csharp: [[/^\s*(?:(?:public|private|protected|internal|static|async|override) )+[\w<>\[\],?]+ (\w+)\s*\(/, (m) => m[1]]],
 };
 
+// One YAML file can hold several Kubernetes objects, with --- between them.
+// Secrets are left out, and so is any YAML that isn't for Kubernetes.
+function extractManifests(text, make) {
+    return text.split(/^---.*$/m).flatMap((part) => {
+        const code = part.split("\n").map((l) => l.trimEnd()).join("\n").trim();
+        const kind = code.match(/^kind:\s*["']?(\w+)/m)?.[1];
+        if (!kind || kind === "Secret" || !/^apiVersion:/m.test(code)) return [];
+        const name = code.match(/^metadata:[^]*?^\s+name:\s*["']?([\w.-]+)/m)?.[1];
+        return [make(name ? `${kind} ${name}` : kind, code)];
+    });
+}
+
 export function extractSnippets(repo, path, text) {
     const lang = languageOf(path);
     if (!lang || isTestFile(path)) return [];
@@ -64,6 +78,9 @@ export function extractSnippets(repo, path, text) {
     const make = (name, code) => ({ id: `${repo}/${path}#${name}`, repo, path, lang, name, code });
 
     if (lang === "yaml") return [make(path.split("/").pop(), lines.join("\n").trim())];
+
+    if (lang === "docker") return [make(path.split("/").pop(), lines.join("\n").trim())];
+    if (lang === "k8s") return extractManifests(lines.join("\n"), make);
 
     const found = [];
     for (let i = 0; i < lines.length; i++) {
@@ -127,6 +144,8 @@ const KEY_WORDS = {
     python: "split strptime replace sorted set open return Decimal DictReader in not elif else for with append items join get strip range len %H %M %S %Y %m %d %I %p",
     js: "const return prepare run get all json status send redirect params body canParse protocol typeof randomBytes toString SELECT INSERT INTO VALUES WHERE FROM LEFT JOIN COUNT GROUP BY ON UNIQUE REFERENCES 201 400 404 500 200 map filter find await async",
     yaml: "on push pull_request permissions contents read write jobs runs-on ubuntu-latest steps uses with run name",
+    k8s: "apiVersion kind Deployment Service metadata name labels spec replicas selector matchLabels template containers image ports containerPort port targetPort env resources limits requests readinessProbe livenessProbe httpGet path type ClusterIP NodePort serviceAccountName rules verbs",
+    docker: "FROM WORKDIR COPY RUN CMD EXPOSE ENV ENTRYPOINT USER ARG install slim",
     php: "function return public private this foreach array where get first create validate",
     csharp: "public static void int string return new var foreach List Console ReadLine WriteLine Parse",
 };
@@ -137,11 +156,11 @@ function tokensOf(code, lang) {
     const tokens = [];
     let start = 0;
     for (const line of code.split("\n")) {
-        const comment = line.search(lang === "python" || lang === "yaml" ? /(^|\s)#/ : /(^|\s)\/\//);
+        const comment = line.search(["python", "yaml", "k8s", "docker"].includes(lang) ? /(^|\s)#/ : /(^|\s)\/\//);
         for (const match of line.matchAll(TOKEN)) {
             if (comment !== -1 && match.index > comment) break;
             // "a-b" is one word in YAML but a subtraction everywhere else
-            const text = lang === "yaml" ? match[0] : match[0].split("-")[0];
+            const text = lang === "yaml" || lang === "k8s" ? match[0] : match[0].split("-")[0];
             tokens.push({ text, at: start + match.index });
         }
         start += line.length + 1;
@@ -198,7 +217,9 @@ export function makeOrder(snippet, size = 6, random = Math.random) {
 
 export function makeExercise(snippet, box, random = Math.random) {
     if (box >= 3) return { kind: "recall" };
-    if (box === 1) return makeOrder(snippet, 6, random) ?? makeBlanks(snippet, 4, random) ?? { kind: "recall" };
+    // YAML often means the same thing in another order, so it's never an ordering exercise
+    const orders = box === 1 && snippet.lang !== "yaml" && snippet.lang !== "k8s";
+    if (orders) return makeOrder(snippet, 6, random) ?? makeBlanks(snippet, 4, random) ?? { kind: "recall" };
     return makeBlanks(snippet, box === 0 ? 3 : 5, random) ?? { kind: "recall" };
 }
 

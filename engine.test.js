@@ -1,10 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { sameText, buildLibrary, extractSnippets, makeBlanks, makeOrder, pickSession, review, sameList } from "./engine.js";
+import { sameText, buildLibrary, extractSnippets, makeBlanks, makeExercise, makeOrder, pickSession, review, sameList } from "./engine.js";
 import { execFileSync } from "node:child_process";
 import { CONCEPTS } from "./concepts.js";
-import { allLessons } from "./course.js";
+import { draw, PLACES } from "./art.js";
+import { allLessons, COURSE } from "./course.js";
 import { FILMS } from "./films.js";
 
 const PYTHON = `from datetime import datetime
@@ -69,6 +70,12 @@ test("everyone in a film exists", () => {
         film.shots.forEach((shot, i) => {
             for (const id of Object.keys(shot.at)) assert.ok(film.cast[id], `${name} shot ${i}: ${id}`);
             for (const id of Object.keys(shot.talk ?? {})) assert.ok(shot.at[id], `${name} shot ${i}: ${id} talks off screen`);
+            const here = new Set(Object.keys(shot.at));
+            for (const beat of shot.then ?? []) {
+                for (const id of beat.off ?? []) assert.ok(here.delete(id), `${name} shot ${i}: ${id} leaves before arriving`);
+                for (const id of Object.keys(beat.at ?? {})) { assert.ok(film.cast[id], `${name} shot ${i}: ${id}`); here.add(id); }
+                for (const id of Object.keys(beat.talk ?? {})) assert.ok(here.has(id), `${name} shot ${i}: ${id} talks off screen`);
+            }
         });
     }
 });
@@ -108,4 +115,61 @@ test("the typed answers match what Python really prints", () => {
         const printed = execFileSync(python, ["-c", q.code], { encoding: "utf8" });
         assert.ok(sameText(printed, q.answer), `${q.code}\nprinted ${printed}`);
     }
+});
+
+const MANIFESTS = `apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+spec:
+  replicas: 3   # three copies
+---
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app: web
+  name: web
+spec:
+  ports:
+    - port: 80
+      targetPort: 8080
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: password
+`;
+
+test("each Kubernetes object becomes a snippet, but never a Secret", () => {
+    const names = extractSnippets("demo", "k8s/web.yaml", MANIFESTS).map((s) => s.name);
+    assert.deepEqual(names, ["Deployment web", "Service web"]);
+    assert.deepEqual(extractSnippets("demo", "config.yaml", "colour: red\nsize: 3"), []);
+});
+
+test("Kubernetes files and Dockerfiles make good exercises", () => {
+    const docker = extractSnippets("demo", "api/Dockerfile", 'FROM python:3.13-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install -r requirements.txt\nCOPY . .\nCMD ["python", "app.py"]');
+    assert.equal(docker.length, 1);
+    for (const snippet of [...docker, ...extractSnippets("demo", "web.yml", MANIFESTS)]) {
+        for (let i = 0; i < 100; i++) {
+            const { parts, answers } = makeBlanks(snippet);
+            assert.equal(answers.length, 3);
+            assert.equal(parts.map((part, n) => part + (answers[n] ?? "")).join(""), snippet.code);
+        }
+        // Lines of YAML can be right in more than one order
+        if (snippet.lang === "k8s") assert.equal(makeExercise(snippet, 1).kind, "blanks");
+    }
+});
+
+test("lessons unlock from Kubernetes files", () => {
+    const { lessons } = buildLibrary({ demo: { "k8s/web.yaml": MANIFESTS } }, CONCEPTS);
+    assert.deepEqual(lessons.filter((l) => l.found).map((l) => l.key), ["k8s-replicas", "k8s-target"]);
+});
+
+test("every drawing in every story can be drawn", () => {
+    for (const film of Object.values(FILMS)) {
+        assert.ok(PLACES[film.place], film.place);
+        for (const what of Object.values(film.cast)) assert.doesNotMatch(draw(what, "cheer"), /undefined|NaN/, what.join(" "));
+    }
+    for (const world of COURSE) assert.ok(PLACES[world.place], world.track);
 });

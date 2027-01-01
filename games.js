@@ -46,7 +46,7 @@ export const GAMES = {
         function show() {
             row.replaceChildren(...line.map((kid, i) => {
                 const b = button(`kid${picked === i ? " picked" : ""}`, undefined, () => tap(i));
-                b.innerHTML = `<svg viewBox="-19 -96 38 100" aria-hidden="true"><g transform="scale(${kid.size})"><g class="actor">${draw(["person", kid.name])}</g></g></svg>`;
+                b.innerHTML = `<svg viewBox="-25 -116 50 121" aria-hidden="true"><g transform="scale(${kid.size})"><g class="actor">${draw(["person", kid.name])}</g></g></svg>`;
                 b.setAttribute("aria-label", `Place ${i + 1}, height ${sizes.indexOf(kid.size) + 1} of 5`);
                 return b;
             }));

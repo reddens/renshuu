@@ -1,6 +1,6 @@
 // Runs in the background and keeps a copy of the app, so it opens offline.
-const CACHE = "renshuu-v2";
-const SHELL = ["./", "app.css", "app.js", "engine.js", "concepts.js", "github.js", "course.js", "art.js", "films.js", "film.css", "stage.js", "tracer.js", "traces.json", "games.js", "path.js", "snapshot.json", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
+const CACHE = "renshuu-v3";
+const SHELL = ["./", "app.css", "app.js", "engine.js", "concepts.js", "github.js", "course.js", "art.js", "rig.js", "films.js", "film.css", "stage.js", "tracer.js", "traces.json", "games.js", "path.js", "snapshot.json", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", (event) => {
     event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting()));

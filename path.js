@@ -28,7 +28,7 @@ export function makePath(learned, current, open, from) {
         section.className = `world ${world.hue}`;
         const finished = world.lessons.filter((l) => learned.includes(l.key)).length;
         const sign = document.createElement("header");
-        sign.innerHTML = picture(world.place, world.crew.map((what, i) => [202 + i * 58, 206, 1, "", ...what]), "60 88 240 124");
+        sign.innerHTML = picture(world.place, world.crew.map((what, i) => [202 + i * 58, 206, 1, "", ...what]), "60 84 240 132");
         const words = document.createElement("div");
         const h2 = document.createElement("h2");
         h2.textContent = world.track;
@@ -66,7 +66,7 @@ export function makePath(learned, current, open, from) {
 
     const hero = document.createElement("span");
     hero.className = "hero";
-    hero.innerHTML = `<svg viewBox="-24 -74 48 80" aria-hidden="true"><g class="actor">${draw(["person", "you"])}</g></svg>`;
+    hero.innerHTML = `<svg viewBox="-26 -90 52 96" aria-hidden="true"><g class="actor">${draw(["person", "you"])}</g></svg>`;
     path.append(hero);
     const standOn = (button) => {
         const home = path.getBoundingClientRect(), spot = button.getBoundingClientRect();
