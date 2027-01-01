@@ -5,7 +5,7 @@
 ## Each run
 
 1. Read `grown.json` and the lesson titles in `course.js`, so that nothing is taught twice.
-2. List my **public** repos. Leave out forks, `renshuu`, and any private repo: this app is public.
+2. Use **only the repos in `use`** in `grown.json`. I choose that list: never read code from any other repo, and never change the list. Skip any that are private or missing, because this app is public.
 3. For each one, compare its newest commit with `read` in `grown.json`. If they're all the same, stop. There's nothing to do and nothing to commit.
 4. Read the code that changed (all of it for a new repo). Choose ideas that I've **used in that code** and the app **doesn't teach yet**.
 5. Write **at most 2 lessons**, the most useful first. If nothing is worth a lesson, write none.

@@ -1,7 +1,11 @@
 {
- "read": {
-  "better-map": "4fed21a653dcb0346a1f5b05ef0670c7106a7c31"
- },
+ "use": [
+  "login-detector",
+  "url-shortener",
+  "record-matcher",
+  "pod-keeper"
+ ],
+ "read": {},
  "lessons": [
   {
    "key": "etags",

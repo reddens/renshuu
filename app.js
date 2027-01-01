@@ -11,7 +11,6 @@ import { lastPicture, makeFilm } from "./stage.js";
 import { canWatch, loadTraces, makeTracer } from "./tracer.js";
 
 const KEY = "renshuu.v1";
-const LAUNCH = Date.UTC(2026, 11, 29);   // repos made after this are added by themselves
 const READER = 2;                        // goes up when the app learns to read new kinds of file
 const screen = document.getElementById("screen");
 
@@ -29,6 +28,7 @@ const state = {
     addNew: true,
     added: [],      // so a repo you untick isn't added again
 };
+let allowed = [];       // the repos that I chose, from grown.json
 let library = { snippets: [], lessons: [], course: [] };
 let session = null;
 let message = "";
@@ -486,18 +486,16 @@ function github(status = "") {
                 state.chosen = event.target.checked ? [...state.chosen, name] : state.chosen.filter((r) => r !== name);
                 rebuild(); save(); countDue();
             } }), name)),
-        el("label", { className: "pick" }, el("input", { type: "checkbox", id: "add-new", checked: state.addNew, onchange: (event) => { state.addNew = event.target.checked; save(); } }), "Add my new repos by themselves"),
+        el("label", { className: "pick" }, el("input", { type: "checkbox", id: "add-new", checked: state.addNew, onchange: (event) => { state.addNew = event.target.checked; save(); } }), "Add the repos on my list by themselves"),
         el("button", { id: "sync", className: "go", onclick: run("Getting your code…", sync) }, "Get the latest code"),
         note);
 }
 
-// This app's own repo is left out: it isn't code you wrote for practice.
-const NOT_FOR_PRACTICE = ["renshuu"];
-
 async function sync() {
     if (state.addNew) {
-        for (const { name, created } of await listRepos(state.user)) {
-            if (created < LAUNCH || state.added.includes(name) || state.chosen.includes(name) || NOT_FOR_PRACTICE.includes(name)) continue;
+        // Only repos on the list. One that isn't public yet is tried again next time.
+        for (const { name } of await listRepos(state.user)) {
+            if (!allowed.includes(name) || state.added.includes(name) || state.chosen.includes(name)) continue;
             state.added.push(name);
             state.chosen.push(name);
         }
@@ -515,11 +513,18 @@ async function sync() {
 
 // ---------- Start ----------
 
+// The font is a nicety, so the app never waits for it
+document.head.append(el("link", { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap" }));
+
 for (const button of document.querySelectorAll("nav button")) button.addEventListener("click", () => go(button.dataset.view));
 
 load();
 await loadTraces();
-try { addGrown(await (await fetch("grown.json")).json()); } catch { /* the built-in lessons still work */ }
+try {
+    const grown = await (await fetch("grown.json")).json();
+    allowed = grown.use ?? [];
+    addGrown(grown);
+} catch { /* the built-in lessons still work */ }
 if (Object.keys(state.files).length === 0) {
     try { state.files = await (await fetch("snapshot.json")).json(); } catch { message = "Open the GitHub settings to get your code."; }
 }

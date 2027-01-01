@@ -194,3 +194,13 @@ test("a broken or unsafe lesson is kept out", () => {
     assert.ok(copy((c) => { c.story.shots[0].talk = { nobody: "hi" }; }));
     assert.ok(problemsWith({}).length && problemsWith({ questions: 3 }).length);
 });
+
+test("the saved copy of the app has every file it needs", () => {
+    const worker = readFileSync("sw.js", "utf8");
+    assert.match(worker, /"renshuu-dev"/);   // the deploy replaces this name
+    const saved = [...worker.match(/SHELL = \[(.*)\]/)[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+    for (const file of saved.filter((f) => f !== "./")) readFileSync(file);
+    for (const file of saved.filter((f) => f.endsWith(".js"))) {
+        for (const [, name] of readFileSync(file, "utf8").matchAll(/from "\.\/([\w.]+)"/g)) assert.ok(saved.includes(name), `${file} needs ${name}`);
+    }
+});

@@ -4,7 +4,7 @@ A phone app that turns my own GitHub code into practice exercises.
 
 - **Fill the gaps**, **reorder the lines**, then **rebuild it from memory**
 - Animated lessons on ideas I haven't used yet, plus short ones that unlock when I do
-- New public repos are added by themselves
+- Uses only the repos I choose: the `use` list in `grown.json`
 - Reads Python, JavaScript, TypeScript, PHP, C#, GitHub Actions, Dockerfiles and Kubernetes files
 - **Grows by itself**: a daily task writes new lessons from my newest code (see `GROWING.md`)
 - Spaced repetition: right answers come back later, wrong ones tomorrow

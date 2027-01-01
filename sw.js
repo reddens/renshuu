@@ -1,9 +1,11 @@
-// Runs in the background and keeps a copy of the app, so it opens offline.
-const CACHE = "renshuu-v3";
+// Keeps a whole copy of the app on the phone, so it opens at once, even with no internet.
+// The deploy puts the commit in this name. A new name makes every phone fetch a fresh copy.
+const CACHE = "renshuu-dev";
 const SHELL = ["./", "app.css", "app.js", "engine.js", "concepts.js", "github.js", "course.js", "art.js", "rig.js", "grown.js", "grown.json", "films.js", "film.css", "stage.js", "tracer.js", "traces.json", "games.js", "path.js", "snapshot.json", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", (event) => {
-    event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting()));
+    // All the files or none, so old and new ones never mix
+    event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL.map((url) => new Request(url, { cache: "reload" })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (event) => {
@@ -12,17 +14,7 @@ self.addEventListener("activate", (event) => {
 });
 
 self.addEventListener("fetch", (event) => {
-    const url = new URL(event.request.url);
-    const isFont = url.hostname.startsWith("fonts.g");
-    if (event.request.method !== "GET" || (url.origin !== location.origin && !isFont)) return;
-    // Try the internet first so updates arrive, then fall back to the saved copy
-    event.respondWith(
-        fetch(event.request).then((response) => {
-            if (response.ok) {
-                const copy = response.clone();
-                event.waitUntil(caches.open(CACHE).then((cache) => cache.put(event.request, copy)));
-            }
-            return response;
-        }).catch(async () => (await caches.match(event.request)) ?? Response.error()),
-    );
+    if (event.request.method !== "GET" || new URL(event.request.url).origin !== location.origin) return;
+    // The saved copy first. The internet is only for what isn't saved.
+    event.respondWith(caches.open(CACHE).then((cache) => cache.match(event.request, { ignoreSearch: true })).then((saved) => saved ?? fetch(event.request)));
 });
