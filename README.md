@@ -6,6 +6,7 @@ A phone app that turns my own GitHub code into practice exercises.
 - Animated lessons on ideas I haven't used yet, plus short ones that unlock when I do
 - New public repos are added by themselves
 - Reads Python, JavaScript, TypeScript, PHP, C#, GitHub Actions, Dockerfiles and Kubernetes files
+- **Grows by itself**: a daily task writes new lessons from my newest code (see `GROWING.md`)
 - Spaced repetition: right answers come back later, wrong ones tomorrow
 - Works offline once opened
 
@@ -19,6 +20,7 @@ Plain JavaScript, with no build step or dependencies. Progress is saved on the d
 | `course.js` | The Learn tab |
 | `rig.js` | The characters, and how their arms, legs and faces move |
 | `art.js`, `films.js`, `stage.js` | The props and scenery, the stories, and the player |
+| `grown.json`, `grown.js` | Lessons written from my repos, and the checks they must pass |
 | `path.js`, `games.js`, `tracer.js` | The platforms, the games, and stepping through code |
 | `app.js` | The screens |
 | `sw.js` | Keeps the app working offline |

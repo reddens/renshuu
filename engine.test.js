@@ -7,6 +7,10 @@ import { CONCEPTS } from "./concepts.js";
 import { draw, PLACES } from "./art.js";
 import { allLessons, COURSE } from "./course.js";
 import { FILMS } from "./films.js";
+import { addGrown, problemsWith } from "./grown.js";
+
+const GROWN = JSON.parse(readFileSync("grown.json", "utf8"));
+addGrown(GROWN);   // so every test below checks the grown lessons as well
 
 const PYTHON = `from datetime import datetime
 
@@ -172,4 +176,21 @@ test("every drawing in every story can be drawn", () => {
         for (const what of Object.values(film.cast)) assert.doesNotMatch(draw(what, "cheer"), /undefined|NaN/, what.join(" "));
     }
     for (const world of COURSE) assert.ok(PLACES[world.place], world.track);
+});
+
+test("every grown lesson is complete, and was added", () => {
+    for (const lesson of GROWN.lessons) assert.deepEqual(problemsWith(lesson), [], lesson.key);
+    const keys = new Set(allLessons().map((l) => l.key));
+    assert.equal(new Set(GROWN.lessons.map((l) => l.key)).size, GROWN.lessons.length);
+    for (const lesson of GROWN.lessons) assert.ok(keys.has(lesson.key) && allLessons().find((l) => l.key === lesson.key).from, `${lesson.key} is already taken`);
+});
+
+test("a broken or unsafe lesson is kept out", () => {
+    const good = GROWN.lessons[0], copy = (change) => { const c = structuredClone(good); change(c); return problemsWith(c).length; };
+    assert.equal(copy(() => {}), 0);
+    assert.ok(copy((c) => { c.questions[0].options = ["a", "a", "b", "c"]; }));
+    assert.ok(copy((c) => { c.story.cast.evil = ["pod", '"><script>']; }));
+    assert.ok(copy((c) => { c.story.cast.evil = ["parcel", "red;"]; }));
+    assert.ok(copy((c) => { c.story.shots[0].talk = { nobody: "hi" }; }));
+    assert.ok(problemsWith({}).length && problemsWith({ questions: 3 }).length);
 });

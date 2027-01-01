@@ -257,7 +257,7 @@ const MARKUP = {
     pod(tint = "#4f7df0", label = "") {
         return `${shadow(17)}<g data-p="all"><path d="M-9-3v3M9-3v3" stroke="#3c4058" stroke-width="5" stroke-linecap="round"/><rect x="-17" y="-46" width="34" height="44" rx="15" fill="${tint}"/><rect x="-17" y="-46" width="34" height="44" rx="15" fill="url(#rs-lit)"/><rect x="-13" y="-38" width="26" height="22" rx="10.500" fill="#fff4e3"/>
             <g transform="translate(0-28) scale(.82)">${facial(INK)}<path data-p="ill" d="M-8-1l5 5M-3-1l-5 5M3-1l5 5M8-1l-5 5" stroke="${INK}" stroke-width="2" stroke-linecap="round"/></g>
-            <path d="M0-46v-4" stroke="#3c4058" stroke-width="2.500"/><circle data-p="light" cx="0" cy="-52" r="3"/>${label ? `<text y="-6" font-size="9.500" font-weight="700" text-anchor="middle" fill="#fff">${label}</text>` : ""}</g>`;
+            <path d="M0-46v-4" stroke="#3c4058" stroke-width="2.500"/><circle data-p="light" cx="0" cy="-52" r="3"/>${label ? `<text y="-6" font-size="9.500" font-weight="700" text-anchor="middle" fill="#fff">${String(label).replace(/[&<>"]/g, "")}</text>` : ""}</g>`;
     },
 };
 

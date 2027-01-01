@@ -5,6 +5,7 @@ import { buildLibrary, isDue, makeExercise, makeOrder, pickSession, review, same
 import { FILMS } from "./films.js";
 import { GAMES } from "./games.js";
 import { listRepos, readRepo } from "./github.js";
+import { addGrown } from "./grown.js";
 import { makePath } from "./path.js";
 import { lastPicture, makeFilm } from "./stage.js";
 import { canWatch, loadTraces, makeTracer } from "./tracer.js";
@@ -128,6 +129,7 @@ function story(lesson) {
 function idea(lesson) {
     show(el("div", { className: "top" }, leave()),
         el("div", { className: "speaker" }, guide("robot"), el("h1", {}, lesson.title)),
+        lesson.from ? el("p", { className: "soft where" }, `From your code in ${lesson.from.repo}/${lesson.from.path}`) : null,
         ...lesson.teach.map((text) => el("p", { className: "teach" }, text)),
         lesson.code ? el("div", { className: "card" }, el("pre", {}, lesson.code)) : null,
         lesson.watch && canWatch(lesson.watch) ? el("h2", {}, "Watch it run") : null,
@@ -517,6 +519,7 @@ for (const button of document.querySelectorAll("nav button")) button.addEventLis
 
 load();
 await loadTraces();
+try { addGrown(await (await fetch("grown.json")).json()); } catch { /* the built-in lessons still work */ }
 if (Object.keys(state.files).length === 0) {
     try { state.files = await (await fetch("snapshot.json")).json(); } catch { message = "Open the GitHub settings to get your code."; }
 }

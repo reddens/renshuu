@@ -1,0 +1,524 @@
+{
+ "read": {
+  "better-map": "4fed21a653dcb0346a1f5b05ef0670c7106a7c31"
+ },
+ "lessons": [
+  {
+   "key": "etags",
+   "glyph": "304",
+   "title": "Don't send it twice",
+   "added": "2027-01-01",
+   "from": {
+    "repo": "better-map",
+    "path": "app.py"
+   },
+   "teach": [
+    "Your Pi's upload is slow, so sending the same news again is a waste. An ETag is a short name for one exact version of an answer.",
+    "The browser keeps its copy and sends the name back next time. If nothing has changed, your server answers 304 with no body at all."
+   ],
+   "code": "if f'{p[\"version\"]}-{part}' in request.headers.get(\"If-None-Match\", \"\"):\n    resp = Response(status=304)\n...\nresp.headers[\"Cache-Control\"] = \"no-cache\"  # keep a copy, but ask if it changed",
+   "questions": [
+    {
+     "ask": "What does status 304 tell the browser?",
+     "options": [
+      "Your copy is still good, so use it",
+      "The page has moved somewhere else",
+      "You aren't allowed to see this",
+      "The server is too busy right now"
+     ],
+     "why": "The answer has headers but no body, so it's tiny."
+    },
+    {
+     "ask": "Your code sends Cache-Control: no-cache. What does that really mean?",
+     "options": [
+      "Keep a copy, but check before using it",
+      "Never keep a copy of this anywhere",
+      "Keep a copy and never check it again",
+      "Delete every copy you already have"
+     ],
+     "why": "The name is misleading. The one that forbids keeping a copy is no-store, which /api/news uses."
+    },
+    {
+     "ask": "This should return 304 when the versions match, but it does the opposite. Which line is wrong?",
+     "code": "sent = request.headers.get('If-None-Match', '')\nif version not in sent:\n    return Response(status=304)\nreturn Response(body)",
+     "bug": 1,
+     "why": "It should be if version in sent. As it stands, browsers with an old copy are told to keep it."
+    },
+    {
+     "ask": "The news is 400 KB. A visitor loads it once, then checks 9 more times and nothing has changed. About how many KB of news are sent?",
+     "answer": "400",
+     "lang": "text",
+     "why": "Only the first answer has a body. Without the ETag it would be 4,000 KB."
+    }
+   ],
+   "story": {
+    "title": "The parcel that stayed home",
+    "place": "street",
+    "cast": {
+     "desk": [
+      "desk"
+     ],
+     "y": [
+      "person",
+      "yuki"
+     ],
+     "r": [
+      "robot",
+      "#8ff0d0"
+     ],
+     "box": [
+      "parcel"
+     ],
+     "tag": [
+      "card",
+      "v1",
+      "yellow",
+      15
+     ],
+     "q": [
+      "card",
+      "v1?",
+      "yellow",
+      15
+     ],
+     "ok": [
+      "card",
+      "304",
+      "green",
+      15
+     ],
+     "new": [
+      "card",
+      "v2",
+      "blue",
+      15
+     ],
+     "box2": [
+      "parcel",
+      "#7fd0e8"
+     ]
+    },
+    "shots": [
+     {
+      "say": "Yuki asks for the news. It's a big parcel, and your Pi sends it slowly.",
+      "at": {
+       "y": [
+        60,
+        206
+       ],
+       "desk": [
+        270,
+        206
+       ],
+       "r": [
+        276,
+        206
+       ]
+      },
+      "talk": {
+       "y": "News, please"
+      },
+      "then": [
+       {
+        "at": {
+         "box": [
+          120,
+          206
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "say": "On the parcel is a tag: v1. That's the ETag, the name of this exact version.",
+      "cam": [
+       120,
+       150,
+       1.5
+      ],
+      "at": {
+       "y": [
+        70,
+        206,
+        1,
+        "think"
+       ],
+       "box": [
+        130,
+        206
+       ],
+       "tag": [
+        130,
+        158
+       ]
+      }
+     },
+     {
+      "say": "Next time, she doesn't ask for the whole parcel. She asks whether v1 is still the latest.",
+      "at": {
+       "y": [
+        190,
+        206
+       ],
+       "box": [
+        40,
+        206
+       ],
+       "desk": [
+        270,
+        206
+       ],
+       "r": [
+        276,
+        206
+       ],
+       "q": [
+        190,
+        70
+       ]
+      },
+      "talk": {
+       "y": "Is v1 still new?"
+      }
+     },
+     {
+      "say": "Nothing has changed, so the server says 304 and sends no parcel. She uses the one at home.",
+      "at": {
+       "y": [
+        90,
+        206,
+        1,
+        "cheer"
+       ],
+       "box": [
+        40,
+        206
+       ],
+       "desk": [
+        270,
+        206
+       ],
+       "r": [
+        276,
+        206,
+        1,
+        "cheer"
+       ],
+       "ok": [
+        180,
+        110
+       ]
+      },
+      "talk": {
+       "r": "Keep yours!"
+      }
+     },
+     {
+      "say": "When there is fresh news, the version changes, and only then is a new parcel sent.",
+      "at": {
+       "y": [
+        70,
+        206
+       ],
+       "desk": [
+        270,
+        206
+       ],
+       "r": [
+        276,
+        206
+       ],
+       "new": [
+        150,
+        150
+       ]
+      },
+      "then": [
+       {
+        "at": {
+         "box2": [
+          150,
+          206
+         ],
+         "y": [
+          90,
+          206,
+          1,
+          "cheer"
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "key": "locks",
+   "glyph": "lock",
+   "title": "One at a time",
+   "added": "2027-01-01",
+   "from": {
+    "repo": "better-map",
+    "path": "app.py"
+   },
+   "teach": [
+    "Your server runs 4 threads, so 4 visitors can be answered at the same time. They all share one _payloads dictionary.",
+    "If two threads rebuild it together, they get in each other's way. A lock is like a key to a small room: whoever holds it works, and the others wait."
+   ],
+   "code": "_payload_lock = threading.Lock()\n\ndef payloads():\n    with _payload_lock:\n        if _payloads.get(\"key\") != key:\n            ...        # build it once\n        return dict(_payloads)",
+   "questions": [
+    {
+     "ask": "Why does payloads() start with “with _payload_lock:”?",
+     "options": [
+      "So only one thread rebuilds the news at once",
+      "So that visitors need a password to get in",
+      "So the dictionary can never be changed again",
+      "So that the news is saved on the disk"
+     ],
+     "why": "The rest wait a moment, then find the finished news already there."
+    },
+    {
+     "ask": "What does with do for a lock?",
+     "options": [
+      "Gives it back at the end, even after an error",
+      "Makes the code inside run on all the threads",
+      "Locks it only if the program is in a hurry",
+      "Tries the code again if something goes wrong"
+     ],
+     "why": "If a thread crashed while still holding the lock, everybody else would wait forever."
+    },
+    {
+     "ask": "Two threads each run count = count + 1. count starts at 5, and both read it before either one writes. What is count at the end?",
+     "answer": "6",
+     "lang": "text",
+     "why": "Both worked out 5 + 1, so one update was lost. That's a race condition."
+    },
+    {
+     "ask": "This lock doesn't protect anything. Which line is wrong?",
+     "code": "def add_hit():\n    with threading.Lock():\n        global_hits['n'] += 1\n    return global_hits['n']",
+     "bug": 1,
+     "why": "It makes a brand new lock every time, so nobody ever waits. All threads must share one lock, made once."
+    }
+   ],
+   "story": {
+    "title": "One key for the kitchen",
+    "place": "kitchen",
+    "cast": {
+     "s": [
+      "desk"
+     ],
+     "pot": [
+      "pot"
+     ],
+     "a": [
+      "person",
+      "amara"
+     ],
+     "k": [
+      "person",
+      "kenji"
+     ],
+     "t": [
+      "person",
+      "tunde"
+     ],
+     "key": [
+      "card",
+      "lock",
+      "yellow",
+      14
+     ],
+     "done": [
+      "card",
+      "news: ready",
+      "green"
+     ],
+     "bad": [
+      "card",
+      "half a soup",
+      "red"
+     ]
+    },
+    "shots": [
+     {
+      "say": "The news is cooked in one pot, and every thread is a cook who wants to use it.",
+      "at": {
+       "s": [
+        290,
+        206
+       ],
+       "pot": [
+        290,
+        167
+       ],
+       "a": [
+        60,
+        206
+       ],
+       "k": [
+        120,
+        206
+       ],
+       "t": [
+        180,
+        206
+       ]
+      }
+     },
+     {
+      "say": "If two cooks start at once, they spoil each other's work. That's a race condition.",
+      "at": {
+       "s": [
+        290,
+        206
+       ],
+       "pot": [
+        290,
+        167,
+        1,
+        "shake"
+       ],
+       "a": [
+        90,
+        206
+       ],
+       "k": [
+        170,
+        206,
+        1,
+        "sad"
+       ],
+       "t": [
+        230,
+        206,
+        1,
+        "sad"
+       ],
+       "bad": [
+        290,
+        80
+       ]
+      },
+      "talk": {
+       "k": "I was stirring!"
+      }
+     },
+     {
+      "say": "So there's one key. Amara takes the lock, and she alone may cook.",
+      "at": {
+       "s": [
+        290,
+        206
+       ],
+       "pot": [
+        290,
+        167
+       ],
+       "a": [
+        230,
+        206,
+        1,
+        "work"
+       ],
+       "key": [
+        230,
+        108
+       ],
+       "k": [
+        120,
+        206
+       ],
+       "t": [
+        60,
+        206
+       ]
+      },
+      "talk": {
+       "k": "We'll wait"
+      }
+     },
+     {
+      "say": "When she's done, she gives the lock back. with does that by itself, even if the pot boils over.",
+      "at": {
+       "s": [
+        290,
+        206
+       ],
+       "pot": [
+        290,
+        167
+       ],
+       "a": [
+        180,
+        206,
+        1,
+        "cheer"
+       ],
+       "k": [
+        110,
+        206
+       ],
+       "t": [
+        60,
+        206
+       ],
+       "done": [
+        290,
+        84
+       ]
+      },
+      "then": [
+       {
+        "at": {
+         "key": [
+          110,
+          110
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "say": "Kenji takes his turn, but the news is ready, so he just picks up a copy. It was cooked once, for everybody.",
+      "at": {
+       "s": [
+        290,
+        206
+       ],
+       "pot": [
+        290,
+        167
+       ],
+       "done": [
+        290,
+        84
+       ],
+       "k": [
+        230,
+        206,
+        1,
+        "cheer"
+       ],
+       "a": [
+        110,
+        206,
+        1,
+        "cheer"
+       ],
+       "t": [
+        170,
+        206,
+        1,
+        "cheer"
+       ]
+      },
+      "talk": {
+       "k": "Already done!"
+      }
+     }
+    ]
+   }
+  }
+ ]
+}
