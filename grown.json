@@ -5,7 +5,12 @@
   "record-matcher",
   "pod-keeper"
  ],
- "read": {},
+ "read": {
+  "login-detector": "c0d9dc146d5da7b3e0a3d5824868eac3f4a582ba",
+  "url-shortener": "7969c11d7b81dab59b8c57c5ad7379abe4e2f248",
+  "record-matcher": "bdf2232e49507cd9b0160c8f99f2cd9f4370e17f",
+  "pod-keeper": "ddd3fb313375424e2f2136ed3bc178aac1a21c88"
+ },
  "lessons": [
   {
    "key": "etags",
@@ -520,6 +525,639 @@
       "talk": {
        "k": "Already done!"
       }
+     }
+    ]
+   }
+  },
+  {
+   "key": "route-order",
+   "glyph": "/:x",
+   "title": "The first match wins",
+   "added": "2027-01-02",
+   "from": {
+    "repo": "url-shortener",
+    "path": "server.js"
+   },
+   "teach": [
+    "Your shortener has a page at /stats, and every short link is /something too. So how does Express know which one a visitor wants?",
+    "It tries your routes from top to bottom, and the first one that fits answers. /stats fits only that word. /:code fits any single word, and puts it in req.params.code. So the exact route has to come first."
+   ],
+   "code": "app.get(\"/stats\", (req, res) => {\n    ...\n    return res.json(stats);\n});\n\napp.get(\"/:code\", (req, res) => {\n    const code = req.params.code\n    const link = db.prepare(\"SELECT url, id FROM links WHERE code = ?\").get(code)\n    if(!link){\n        return res.status(404).send(\"Link not found\");\n    }\n    ...\n});",
+   "questions": [
+    {
+     "ask": "You move the /:code route above /stats, then open /stats. What do you get?",
+     "options": [
+      "Link not found, with status 404",
+      "The list of links, just as before",
+      "An error when the server starts",
+      "Both answers, one after the other"
+     ],
+     "why": "/:code fits the word stats, so it answers first. It looks for a link with the code stats, and there isn't one."
+    },
+    {
+     "ask": "Someone opens /hello on your shortener. What is in req.params.code?",
+     "answer": "hello",
+     "lang": "text",
+     "why": "The : means “any word can go here, and call it code”. The slash isn't part of it."
+    },
+    {
+     "ask": "/about and /stats both say “Link not found”. Moving just one line to the end fixes both. Which one?",
+     "code": "app.get(\"/\", showHome);\napp.get(\"/:code\", openLink);\napp.get(\"/about\", showAbout);\napp.get(\"/stats\", showStats);",
+     "lang": "js",
+     "bug": 1,
+     "why": "/:code catches everything meant for the routes below it. Put exact routes first, and the one that takes anything last."
+    },
+    {
+     "ask": "Your codes come from randomBytes(4).toString(\"base64url\"). Why can /stats never hide a real short link?",
+     "options": [
+      "Codes have 6 characters, and stats has 5",
+      "Codes are made of numbers, and never letters",
+      "Express warns you if two routes are alike",
+      "The database won't save a code that is a word"
+     ],
+     "why": "4 bytes always make 6 characters in base64url. If people could pick their own codes, you'd have to forbid stats."
+    }
+   ],
+   "story": {
+    "title": "The desk that takes anything",
+    "place": "office",
+    "cast": {
+     "y": [
+      "person",
+      "yuki"
+     ],
+     "k": [
+      "person",
+      "kenji"
+     ],
+     "s": [
+      "robot",
+      "#8ff0d0"
+     ],
+     "c": [
+      "robot",
+      "#ffb27a"
+     ],
+     "ls": [
+      "card",
+      "/stats",
+      "blue"
+     ],
+     "lc": [
+      "card",
+      "/:code",
+      "yellow"
+     ],
+     "list": [
+      "card",
+      "3 links, 7 clicks",
+      "green"
+     ],
+     "url": [
+      "card",
+      "example.com",
+      "green"
+     ],
+     "no": [
+      "card",
+      "404",
+      "red",
+      15
+     ]
+    },
+    "shots": [
+     {
+      "say": "Every request walks past a row of helpers. Each one is a route, in the order you wrote them.",
+      "at": {
+       "s": [
+        180,
+        206
+       ],
+       "ls": [
+        180,
+        226
+       ],
+       "c": [
+        290,
+        206
+       ],
+       "lc": [
+        290,
+        226
+       ]
+      },
+      "then": [
+       {
+        "at": {
+         "y": [
+          60,
+          206
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "say": "Yuki asks for /stats. The first helper knows exactly that word, so she gets her list.",
+      "at": {
+       "y": [
+        110,
+        206
+       ],
+       "s": [
+        180,
+        206
+       ],
+       "ls": [
+        180,
+        226
+       ],
+       "c": [
+        290,
+        206
+       ],
+       "lc": [
+        290,
+        226
+       ]
+      },
+      "talk": {
+       "y": "/stats, please"
+      },
+      "then": [
+       {
+        "at": {
+         "y": [
+          110,
+          206,
+          1,
+          "cheer"
+         ],
+         "list": [
+          145,
+          70
+         ]
+        },
+        "talk": {}
+       }
+      ]
+     },
+     {
+      "say": "Kenji asks for /abc. That isn't stats, so he walks on. The second helper takes any word at all.",
+      "at": {
+       "k": [
+        110,
+        206
+       ],
+       "s": [
+        180,
+        206
+       ],
+       "ls": [
+        180,
+        226
+       ],
+       "c": [
+        290,
+        206
+       ],
+       "lc": [
+        290,
+        226
+       ]
+      },
+      "talk": {
+       "s": "Not mine. Next!"
+      },
+      "then": [
+       {
+        "at": {
+         "k": [
+          235,
+          206,
+          1,
+          "cheer"
+         ],
+         "url": [
+          262,
+          70
+         ]
+        },
+        "talk": {}
+       }
+      ]
+     },
+     {
+      "say": "Now swap the helpers. The one who takes anything is first, so it grabs /stats as well.",
+      "at": {
+       "y": [
+        60,
+        206
+       ],
+       "c": [
+        180,
+        206
+       ],
+       "lc": [
+        180,
+        226
+       ],
+       "s": [
+        290,
+        206
+       ],
+       "ls": [
+        290,
+        226
+       ]
+      },
+      "then": [
+       {
+        "at": {
+         "y": [
+          110,
+          206
+         ]
+        },
+        "talk": {
+         "c": "Any word? Mine!"
+        }
+       }
+      ]
+     },
+     {
+      "say": "It looks for a link called “stats” and finds nothing: 404. The right helper was never even asked.",
+      "at": {
+       "y": [
+        100,
+        206,
+        1,
+        "sad"
+       ],
+       "c": [
+        180,
+        206,
+        1,
+        "think"
+       ],
+       "lc": [
+        180,
+        226
+       ],
+       "s": [
+        290,
+        206,
+        1,
+        "sleep"
+       ],
+       "ls": [
+        290,
+        226
+       ]
+      },
+      "then": [
+       {
+        "at": {
+         "no": [
+          140,
+          70
+         ],
+         "c": [
+          180,
+          206,
+          1,
+          "sad"
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "key": "constraints",
+   "glyph": "KEY",
+   "title": "Rules the database keeps",
+   "added": "2027-01-02",
+   "from": {
+    "repo": "url-shortener",
+    "path": "db.js"
+   },
+   "teach": [
+    "Your server checks each URL, but code can have bugs. So in db.js you also gave the tables rules of their own, called constraints. The database refuses any row that breaks one, whoever sent it.",
+    "NOT NULL means it can't be left empty. UNIQUE means no repeats. REFERENCES links(id) means it must be the id of a link that exists. That last one is called a foreign key."
+   ],
+   "code": "CREATE TABLE IF NOT EXISTS links(\n    id INTEGER PRIMARY KEY,\n    code TEXT NOT NULL UNIQUE,\n    url TEXT NOT NULL);\n\nCREATE TABLE IF NOT EXISTS clicks(\n    id INTEGER PRIMARY KEY,\n    link_id INTEGER NOT NULL REFERENCES links(id),\n    clicked_at TEXT DEFAULT CURRENT_TIMESTAMP);",
+   "questions": [
+    {
+     "ask": "A bug tries to save a click with link_id 99, but there's no link 99. What does your database do?",
+     "options": [
+      "Refuses to save the click",
+      "Saves it with an empty link_id",
+      "Makes a new link with the id 99",
+      "Saves it, but never counts it"
+     ],
+     "why": "You'd see “FOREIGN KEY constraint failed”. Node's SQLite checks this by default. In some other tools, you have to turn it on with PRAGMA foreign_keys = ON."
+    },
+    {
+     "ask": "links is empty. Your code tries to save three links, with the codes abc, xyz and abc. How many rows are in the table at the end?",
+     "answer": "2",
+     "lang": "text",
+     "why": "The second abc breaks UNIQUE, so it's refused. Otherwise one short link would lead to two places."
+    },
+    {
+     "ask": "In this version, clicks can belong to links that don't exist. Which line should have stopped that?",
+     "code": "CREATE TABLE clicks(\n    id INTEGER PRIMARY KEY,\n    link_id INTEGER NOT NULL,\n    clicked_at TEXT DEFAULT CURRENT_TIMESTAMP);",
+     "lang": "text",
+     "bug": 2,
+     "why": "NOT NULL only says that there must be a number. REFERENCES links(id) says that it must be a real link's number."
+    },
+    {
+     "ask": "A link has 5 clicks, and you try to delete the link. What happens with your tables?",
+     "options": [
+      "It's refused while clicks point to it",
+      "The link goes, and the clicks stay",
+      "The link and its clicks all go",
+      "The clicks move to another link"
+     ],
+     "why": "The rule works from both sides: no click may be left pointing at nothing. Delete the clicks first, or add ON DELETE CASCADE to have them go too."
+    }
+   ],
+   "story": {
+    "title": "The strict librarian",
+    "place": "library",
+    "cast": {
+     "r": [
+      "robot",
+      "#8ff0d0"
+     ],
+     "dr": [
+      "drawer"
+     ],
+     "a": [
+      "person",
+      "amara"
+     ],
+     "k": [
+      "person",
+      "kenji"
+     ],
+     "t": [
+      "person",
+      "tunde"
+     ],
+     "one": [
+      "card",
+      "member 1",
+      "blue"
+     ],
+     "blank": [
+      "card",
+      "member ?"
+     ],
+     "same": [
+      "card",
+      "member 1",
+      "yellow"
+     ],
+     "two": [
+      "card",
+      "member 2",
+      "blue"
+     ],
+     "slip": [
+      "card",
+      "loan: member 99",
+      "yellow"
+     ],
+     "mine": [
+      "card",
+      "loan: member 1",
+      "green"
+     ],
+     "stop": [
+      "card",
+      "REFUSED",
+      "red",
+      15
+     ]
+    },
+    "shots": [
+     {
+      "say": "Amara joins the library. The librarian checks her card, then files it. That's a new row in a table.",
+      "at": {
+       "a": [
+        80,
+        206
+       ],
+       "one": [
+        80,
+        108
+       ],
+       "r": [
+        240,
+        206
+       ],
+       "dr": [
+        310,
+        206
+       ]
+      },
+      "then": [
+       {
+        "at": {
+         "one": [
+          310,
+          120
+         ],
+         "a": [
+          80,
+          206,
+          1,
+          "cheer"
+         ],
+         "r": [
+          240,
+          206,
+          1,
+          "work"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "say": "Kenji leaves his number empty. NOT NULL says that there must be one, so it isn't filed.",
+      "at": {
+       "k": [
+        90,
+        206
+       ],
+       "blank": [
+        90,
+        108
+       ],
+       "r": [
+        240,
+        206
+       ],
+       "dr": [
+        310,
+        206
+       ]
+      },
+      "then": [
+       {
+        "at": {
+         "k": [
+          90,
+          206,
+          1,
+          "sad"
+         ],
+         "stop": [
+          165,
+          60
+         ]
+        },
+        "talk": {
+         "r": "It's empty!"
+        }
+       }
+      ]
+     },
+     {
+      "say": "So he writes 1, but that's Amara's number. UNIQUE allows no repeats. With 2, he's in.",
+      "at": {
+       "k": [
+        90,
+        206,
+        1,
+        "sad"
+       ],
+       "same": [
+        90,
+        70
+       ],
+       "r": [
+        240,
+        206
+       ],
+       "dr": [
+        310,
+        206
+       ]
+      },
+      "talk": {
+       "r": "Already taken"
+      },
+      "then": [
+       {
+        "off": [
+         "same"
+        ],
+        "at": {
+         "two": [
+          310,
+          120
+         ],
+         "k": [
+          90,
+          206,
+          1,
+          "cheer"
+         ]
+        },
+        "talk": {}
+       }
+      ]
+     },
+     {
+      "say": "Tunde brings a loan slip for member 99. Nobody has that number. REFERENCES turns it away.",
+      "at": {
+       "t": [
+        90,
+        206
+       ],
+       "slip": [
+        90,
+        108
+       ],
+       "r": [
+        240,
+        206
+       ],
+       "dr": [
+        310,
+        206
+       ]
+      },
+      "then": [
+       {
+        "at": {
+         "t": [
+          90,
+          206,
+          1,
+          "sad"
+         ],
+         "stop": [
+          165,
+          60
+         ]
+        },
+        "talk": {
+         "r": "Who is 99?"
+        }
+       }
+      ]
+     },
+     {
+      "say": "Amara wants to leave, but a loan still points to her. She has to settle that first, or it would belong to nobody.",
+      "at": {
+       "a": [
+        90,
+        206,
+        1,
+        "think"
+       ],
+       "r": [
+        240,
+        206,
+        1,
+        "point"
+       ],
+       "dr": [
+        310,
+        206
+       ],
+       "mine": [
+        285,
+        92
+       ]
+      },
+      "talk": {
+       "a": "Oh, my book!"
+      },
+      "then": [
+       {
+        "off": [
+         "mine"
+        ],
+        "at": {
+         "a": [
+          90,
+          206,
+          1,
+          "cheer"
+         ]
+        },
+        "talk": {
+         "a": "Here it is!"
+        }
+       }
+      ]
      }
     ]
    }
